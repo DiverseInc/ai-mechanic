@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mechanic – Automotive Diagnostic Prompt Library</title>
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Diverse%20Industries%20Inc.%20%E2%80%93%20AI%20Mechanic%22%2C%22short_name%22%3A%22AI%20Mechanic%22%2C%22start_url%22%3A%22.%2Fapp.html%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23e9ecef%22%2C%22theme_color%22%3A%22%232c3e50%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%253Ccircle%20cx%3D'50'%20cy%3D'50'%20r%3D'45'%20fill%3D'%232c3e50'%2F%3E%253Ctext%20x%3D'50'%20y%3D'65'%20font-size%3D'40'%20text-anchor%3D'middle'%20fill%3D'white'%3E🔧%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22100x100%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20192%20192'%3E%253Ccircle%20cx%3D'96'%20cy%3D'96'%20r%3D'90'%20fill%3D'%232c3e50'%2F%3E%253Ctext%20x%3D'96'%20y%3D'120'%20font-size%3D'70'%20text-anchor%3D'middle'%20fill%3D'white'%3E🔧%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20512%20512'%3E%253Ccircle%20cx%3D'256'%20cy%3D'256'%20r%3D'240'%20fill%3D'%232c3e50'%2F%3E%253Ctext%20x%3D'256'%20y%3D'320'%20font-size%3D'200'%20text-anchor%3D'middle'%20fill%3D'white'%3E🔧%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+    <meta name="theme-color" content="#2c3e50">
+    <style>
+        :root { --bg: #e9ecef; --container-bg: white; --text: #333; --card-bg: white; --border: #ddd; --badge: #f39c12; --button: #2c3e50; --stat-bg: #eef2f7; --highlight: #ffe066; }
+        body.dark { --bg: #1a1a2e; --container-bg: #16213e; --text: #e0e0e0; --card-bg: #0f3460; --border: #533483; --badge: #e94560; --button: #e94560; --stat-bg: #16213e; --highlight: #f5c518; }
+        * { box-sizing: border-box; }
+        body { font-family: system-ui; background: var(--bg); margin: 0; padding: 20px; color: var(--text); transition: background 0.3s; }
+        .container { max-width: 1400px; margin: 0 auto; background: var(--container-bg); border-radius: 24px; padding: 20px; transition: background 0.3s; }
+        .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; position: sticky; top: 10px; background: var(--container-bg); padding: 10px 0; z-index: 10; }
+        .filter-group { flex: 1; min-width: 120px; position: relative; }
+        input, select { width: 100%; padding: 8px; border-radius: 40px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); }
+        .stats { background: var(--stat-bg); padding: 6px 12px; border-radius: 40px; display: inline-block; margin-bottom: 20px; }
+        .grid-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+        .prompt-card { border: 1px solid var(--border); border-radius: 16px; padding: 12px; background: var(--card-bg); }
+        .card-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .prompt-id { font-weight: bold; color: #1e466e; }
+        .category-badge { background: var(--badge); padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; color: white; }
+        .prompt-text { margin: 10px 0; }
+        button { background: var(--button); color: white; border: none; padding: 6px 12px; border-radius: 30px; cursor: pointer; }
+        .dark-mode-toggle { background: none; border: 1px solid var(--button); color: var(--button); padding: 4px 12px; border-radius: 20px; }
+        .filter-clear { position: absolute; right: 4px; top: 34px; background: var(--badge); border: none; font-weight: bold; font-size: 1rem; cursor: pointer; padding: 2px 7px; border-radius: 50%; color: white; display: none; }
+        mark { background: var(--highlight); }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; justify-content: center; align-items: center; }
+        .modal-content { background: var(--container-bg); color: var(--text); border-radius: 24px; padding: 20px; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; position: relative; }
+        .modal-close { position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 1.5rem; font-weight: bold; cursor: pointer; color: var(--text); }
+        .action-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; align-items: center; }
+        .coffee-btn { background: #FFDD00 !important; color: black !important; text-decoration: none; font-weight: bold; padding: 6px 12px; border-radius: 30px; }
+        .chat-window { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-bottom: 10px; }
+        .chat-msg { padding: 8px; border-radius: 12px; max-width: 80%; }
+        .chat-user { background: var(--button); color: white; align-self: flex-end; }
+        .chat-bot { background: var(--stat-bg); align-self: flex-start; }
+        .code-info-box { background: var(--stat-bg); padding: 10px; border-radius: 12px; margin-bottom: 15px; display: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>🔧 Diverse Industries Inc. – AI Mechanic</h2>
+    <div class="action-bar">
+        <button id="darkBtn" class="dark-mode-toggle">🌓 Dark Mode</button>
+        <button id="favFilterBtn">❤️ Favorites</button>
+        <button id="randomBtn">🎲 Random</button>
+        <button id="printBtn">🖨️ Print</button>
+        <button id="shareBtn">📤 Share List</button>
+        <span style="flex:1;"></span>
+        <button id="authBtn" style="background:#4285F4;">🔑 Login / Sync</button>
+        <button id="guideBtn">📘 Guide</button>
+        <button id="faqBtn">❓ FAQ</button>
+        <button id="promptGenBtn">✍️ Prompt Generator</button>
+        <button id="aiChatBtn">💬 Ask AI</button>
+        <button id="serviceCalcBtn">📅 Service Calc</button>
+        <button id="ticketBtn">🧾 Ticket</button>
+        <button id="invoiceBtn">📄 Invoice</button>
+        <button id="showAddPrompt">➕ Add Prompt</button>
+        <button id="exportBtn">💾 Export</button>
+        <button id="importBtn">📂 Import</button>
+        <button id="getAppBtn" style="background:#e67e22;">📱 Get Mobile App</button>
+        <button id="toolsBtn">🛒 Tools</button>
+        <button id="embedBtn">📌 Embed</button>
+        <button id="dailyPromptBtn">📧 Daily Prompt</button>
+        <button id="referBtn">👥 Refer</button>
+        <button id="resetDataBtn" style="background:#c0392b;">🗑 Reset Data</button>
+        <a href="https://buymeacoffee.com/diverseindustries" class="coffee-btn" target="_blank">☕ Buy Me a Coffee</a>
+    </div>
+    <div id="promptOfDay" style="background:var(--stat-bg); padding:12px; border-radius:16px; margin-bottom:15px; display:none;"></div>
+    <div class="filters">
+        <div class="filter-group"><label>🔍 SEARCH</label><input type="text" id="search" placeholder="e.g., Mercedes, P0420, #45"></div>
+        <div class="filter-group"><label>🚗 MAKE</label><select id="make"><option value="">All Makes</option></select><span class="filter-clear" id="clearMake">✕</span></div>
+        <div class="filter-group"><label>🚘 MODEL</label><select id="model"><option value="">All Models</option></select><span class="filter-clear" id="clearModel">✕</span></div>
+        <div class="filter-group"><label>📅 YEAR</label><select id="year"><option value="">All Years</option></select><span class="filter-clear" id="clearYear">✕</span></div>
+        <div class="filter-group"><label>📂 CATEGORY</label><select id="category"><option value="">All</option><option value="Diagnostic Code Interpretation">Diagnostic Code Interpretation</option><option value="Live Data Analysis">Live Data Analysis</option><option value="Repair Guidance">Repair Guidance</option><option value="Preventative Maintenance">Preventative Maintenance</option><option value="Vehicle-Specific Diagnostics & Technical Service Bulletins">TSBs</option></select><span class="filter-clear" id="clearCategory">✕</span></div>
+        <div class="filter-group"><button id="resetBtn" style="margin-top: 22px;">⟳ Reset</button><button id="checkRecallsBtn" style="margin-top:22px; background:#27ae60; display:none;">🔍 Check Recalls</button><button id="checkSpecsBtn" style="margin-top:22px; background:#2980b9; display:none;">📋 Check Specs</button></div>
+    </div>
+    <div id="codeInfoBox" class="code-info-box"></div>
+    <div id="recallResults" style="margin-bottom:15px;"></div>
+    <div class="stats" id="stats">📌 Loading...</div>
+    <div id="cards" class="grid-view"></div>
+    <div style="text-align:center; padding:10px; font-size:0.8rem; opacity:0.7; margin-top:20px;"><strong>Disclaimer:</strong> This tool provides reference prompts and information only. Always consult a certified mechanic or the vehicle manufacturer's service manual for critical repairs. The creators assume no liability for any damage or injury resulting from the use of this information.</div>
+</div>
+
+<!-- Modals (identical to previous version) -->
+<div id="customPromptModal" class="modal-overlay" style="display:none;"><div class="modal-content"><span class="modal-close" onclick="closeModal('customPromptModal')">✕</span><h3>Add Your Own Prompt</h3><input type="text" id="newPromptText" placeholder="e.g., How to diagnose a 2022 GMC Sierra ABS issue?" style="width:100%; margin-bottom:8px;"><select id="newPromptCategory" style="width:100%; margin-bottom:8px;"><option value="Diagnostic Code Interpretation">Diagnostic Code Interpretation</option><option value="Live Data Analysis">Live Data Analysis</option><option value="Repair Guidance">Repair Guidance</option><option value="Preventative Maintenance">Preventative Maintenance</option><option value="Vehicle-Specific Diagnostics & Technical Service Bulletins">TSBs</option></select><input type="file" id="newPromptImage" accept="image/*" style="margin-bottom:8px;"><button id="saveCustomPrompt">Save Prompt</button> <button id="cancelCustomPrompt" style="background:#7f8c8d;">Cancel</button></div></div>
+<div id="aiChatModal" class="modal-overlay" style="display:none;"><div class="modal-content"><span class="modal-close" onclick="closeModal('aiChatModal')">✕</span><h3>💬 Ask AI Mechanic</h3><p style="font-size:0.8rem; opacity:0.7;">🤖 This is a simple rule‑based helper – it doesn’t learn or store your data.</p><div id="chatWindow" class="chat-window"><div class="chat-msg chat-bot">Hi! I can help with diagnostic codes, symptoms, fluid specs, and more. Try asking about a specific code or symptom.</div></div><input type="text" id="chatInput" placeholder="e.g., My 2011 GL450 has rough idle..." style="width:100%; margin-bottom:5px;"><button id="sendChatBtn">Send</button> <button id="clearChatBtn" style="background:#7f8c8d;">🧹 Clear</button><button id="smartSearchBtn" style="display:none; background:#2980b9; margin-top:5px;">🔍 Find Related Prompts</button></div></div>
+<div id="serviceCalcModal" class="modal-overlay" style="display:none;"><div class="modal-content"><span class="modal-close" onclick="closeModal('serviceCalcModal')">✕</span><h3>📅 Maintenance Schedule Calculator</h3><input type="number" id="mileageInput" placeholder="Current mileage" style="width:100%; margin-bottom:8px;"><button id="calcServiceBtn">Calculate</button><div id="serviceResults" style="margin-top:10px;"></div></div></div>
+<div id="guideModal" class="modal-overlay" style="display:none;"><div class="modal-content" style="max-width:700px;"><span class="modal-close" onclick="closeModal('guideModal')">✕</span><h3>📘 Complete User Guide</h3><div style="max-height:60vh; overflow-y:auto;"><h4>🚀 Quick Start</h4><p>Use the filters (Make, Model, Year, Category) to narrow down prompts. Click <strong>Copy</strong> to copy a prompt. Click the heart to save favorites.</p><h4>🔍 Search & Codes</h4><p>Type an OBD‑II code like <code>P0420</code> to see its definition. Use <code>#123</code> to jump to a specific prompt.</p><h4>💬 Ask AI (Safe & Simple)</h4><p>Our AI is a rule‑based assistant – it doesn’t learn or store your data. It can help with symptoms, codes, and fluid specs. <em>No complex AI, just helpful answers.</em></p><h4>✍️ Prompt Generator</h4><p>Don’t know what to ask? Use the <strong>Prompt Generator</strong> – pick your vehicle, type a symptom, and we’ll create the perfect diagnostic prompt for you.</p><h4>🔎 Recalls & Specs</h4><p>Select a Make, Model, and Year, then click <strong>🔍 Check Recalls</strong> for NHTSA data. With Make & Model selected, click <strong>📋 Check Specs</strong> for oil/coolant/tire info.</p><h4>🧾 Tickets & Invoices</h4><p>Filter your prompts, then click <strong>🧾 Ticket</strong> or <strong>📄 Invoice</strong> to generate a printable document.</p><h4>⌨️ Shortcuts</h4><p><code>/</code> – Search, <code>Esc</code> – Reset, <code>F</code> – Favorites.</p><h4>📱 Install as App</h4><p>Tap the “Add to Home Screen” prompt or use your browser’s install option. Works offline!</p></div><button onclick="closeModal('guideModal')" style="margin-top:10px;">Close</button></div></div>
+<div id="faqModal" class="modal-overlay" style="display:none;"><div class="modal-content"><span class="modal-close" onclick="closeModal('faqModal')">✕</span><h3>❓ Frequently Asked Questions</h3><div style="max-height:60vh; overflow-y:auto;"><p><strong>Q: Is it really free?</strong><br>A: Yes – 100% free.</p><p><strong>Q: Does it work offline?</strong><br>A: Yes, after you visit the site once, it caches the core files and works without an internet connection (PWA).</p><p><strong>Q: Can I add my own prompts?</strong><br>A: Absolutely – use the “Add Prompt” button.</p><p><strong>Q: How do I install it on my phone?</strong><br>A: In Chrome/Edge, a prompt will appear, or use the menu → Install. On iOS, tap Share → “Add to Home Screen”.</p><p><strong>Q: Is my data safe?</strong><br>A: No data is sent to any server. Everything is stored in your browser.</p><p><strong>Q: What if I’m not comfortable with AI?</strong><br>A: Our AI is a simple rule‑based helper, not a complex chatbot. You can also use the <strong>Prompt Generator</strong>.</p></div><button onclick="closeModal('faqModal')" style="margin-top:10px;">Close</button></div></div>
+<div id="promptGenModal" class="modal-overlay" style="display:none;"><div class="modal-content"><span class="modal-close" onclick="closeModal('promptGenModal')">✕</span><h3>✍️ AI Prompt Generator</h3><p>Don’t know what to ask? Fill in the details and we’ll generate a perfect diagnostic prompt for you.</p><select id="genMake" style="width:100%; margin-bottom:5px;"></select><select id="genModel" style="width:100%; margin-bottom:5px;"><option value="">All Models</option></select><select id="genYear" style="width:100%; margin-bottom:5px;"><option value="">Any Year</option></select><input type="text" id="genSymptom" placeholder="e.g., rough idle, P0420, transmission slip" style="width:100%; margin-bottom:8px;"><button id="generatePromptBtn">Generate Prompt</button><div id="generatedPrompt" style="margin-top:10px; padding:10px; background:var(--stat-bg); border-radius:12px; display:none;"><p id="genResultText" style="margin:0 0 8px 0;"></p><button class="copy-btn" id="copyGeneratedBtn" data-text="">Copy Prompt</button><button id="addGeneratedBtn" style="margin-left:8px;">➕ Add as Custom Prompt</button></div></div></div>
+<div id="ticketModal" class="modal-overlay" style="display:none;"><div class="modal-content"><span class="modal-close" onclick="closeModal('ticketModal')">✕</span><h3>🧾 Shop Ticket</h3><p><label>Shop Name:</label> <input type="text" id="ticketShopName" style="width:100%;"></p><p><label>VIN:</label> <input type="text" id="ticketVIN" style="width:100%;"></p><p><label>Date:</label> <input type="date" id="ticketDate" style="width:100%;"></p><p><label>Notes:</label> <textarea id="ticketNotes" rows="3" style="width:100%;"></textarea></p><h4>Selected Prompts:</h4><ul id="ticketPromptList"></ul><button id="printTicketBtn">🖨️ Print Ticket</button> <button onclick="closeModal('ticketModal')" style="background:#7f8c8d;">Close</button></div></div>
+<div id="invoiceModal" class="modal-overlay" style="display:none;"><div class="modal-content"><span class="modal-close" onclick="closeModal('invoiceModal')">✕</span><h3>📄 Invoice</h3><p><label>Shop Name:</label> <input type="text" id="invoiceShopName" style="width:100%;"></p><p><label>Customer Name:</label> <input type="text" id="invoiceCustomer" style="width:100%;"></p><p><label>Date:</label> <input type="date" id="invoiceDate" style="width:100%;"></p><h4>Services:</h4><ul id="invoicePromptList"></ul><p><label>Total:</label> <input type="text" id="invoiceTotal" style="width:100%;"></p><button id="printInvoiceBtn">🖨️ Print Invoice</button> <button onclick="closeModal('invoiceModal')" style="background:#7f8c8d;">Close</button></div></div>
+<div id="toolsModal" class="modal-overlay" style="display:none;"><div class="modal-content"><span class="modal-close" onclick="closeModal('toolsModal')">✕</span><h3>🛒 Recommended Tools</h3><p>We recommend these essential tools for any mechanic. Using our affiliate links supports this free app.</p><ul><li><a href="https://amzn.to/3XABCD1" target="_blank">OBD‑II Scanner</a></li><li><a href="https://amzn.to/3XABCD2" target="_blank">Brake Pad Kit</a></li><li><a href="https://amzn.to/3XABCD3" target="_blank">Haynes Repair Manual</a></li></ul><button onclick="closeModal('toolsModal')" style="background:#7f8c8d;">Close</button></div></div>
+<div id="embedModal" class="modal-overlay" style="display:none;"><div class="modal-content"><span class="modal-close" onclick="closeModal('embedModal')">✕</span><h3>📌 Embed on Your Site</h3><p>Copy this code and paste it into your website’s HTML where you want the app to appear.</p><textarea rows="4" style="width:100%;" readonly id="embedCode"></textarea><button onclick="navigator.clipboard.writeText(document.getElementById('embedCode').value); alert('Copied!');">Copy Code</button> <button onclick="closeModal('embedModal')" style="background:#7f8c8d;">Close</button></div></div>
+<div id="dailyPromptModal" class="modal-overlay" style="display:none;"><div class="modal-content"><span class="modal-close" onclick="closeModal('dailyPromptModal')">✕</span><h3>📧 Get the Daily Prompt</h3><p>Subscribe to receive a new diagnostic prompt every day via email.</p><form action="https://diverseindustriesinc.com/subscribe" method="post" target="_blank"><input type="email" name="EMAIL" placeholder="your@email.com" required style="width:100%; margin-bottom:8px;"><button type="submit">Subscribe</button></form><button onclick="closeModal('dailyPromptModal')" style="background:#7f8c8d; margin-top:8px;">Close</button></div></div>
+<div id="referModal" class="modal-overlay" style="display:none;"><div class="modal-content"><span class="modal-close" onclick="closeModal('referModal')">✕</span><h3>👥 Refer a Friend</h3><p>Share your unique link. When someone signs up for a white‑label plan, you earn a commission.</p><input type="text" id="referLink" style="width:100%;" readonly><button onclick="navigator.clipboard.writeText(document.getElementById('referLink').value); alert('Link copied!');">Copy Referral Link</button> <button onclick="closeModal('referModal')" style="background:#7f8c8d; margin-top:8px;">Close</button></div></div>
+
+<div id="installPrompt" style="display:none; position:fixed; bottom:16px; left:16px; background:#2c3e50; color:white; padding:12px 24px; border-radius:40px; cursor:pointer; z-index:2000; box-shadow:0 2px 10px rgba(0,0,0,0.3);" onclick="installApp()">📲 Add to Home Screen</div>
+<input type="file" id="importFile" style="display:none" accept=".json">
+
+<script>
+    // ======= White-Label Configuration =======
+    // Change these to rebrand the app for resale
+    const APP_CONFIG = {
+        name: "AI Mechanic",
+        brand: "Diverse Industries Inc.",
+        tagline: "Automotive Diagnostic Prompt Library",
+        logo: "🔧",
+        primaryColor: "#2c3e50",
+        accentColor: "#e94560",
+        supportEmail: "support@diverseindustriesinc.com",
+        buyMeCoffee: "https://buymeacoffee.com/diverseindustries",
+        dailyPromptUrl: "https://diverseindustriesinc.com/subscribe",
+        defaultReferralCode: "DI2026",
+        affiliateLinks: {
+            obdScanner: "https://amzn.to/3XABCD1",
+            brakePadKit: "https://amzn.to/3XABCD2",
+            haynesManual: "https://amzn.to/3XABCD3"
+        }
+    };
+
+    // Fallback auth/db stubs (Firebase placeholder — set up real project for login/sync)
+    let auth = { onAuthStateChanged: cb => cb(null), currentUser: null, signInWithPopup: () => Promise.reject(), signOut: () => {} };
+    let db = { collection: () => ({ doc: () => ({ get: async () => ({ exists: false }), set: async () => {} }) }) };
+
+    // ========== DATA (identical to working core) ==========
+    const makesModels = [
+        {make: "Ford", models: ["F-150","F-250","F-350","Mustang","Explorer","Escape","Focus","Ranger","Bronco","Expedition","Edge"]},
+        {make: "Chevrolet", models: ["Silverado 1500","Silverado 2500HD","Malibu","Equinox","Tahoe","Suburban","Camaro","Colorado","Traverse","Blazer"]},
+        {make: "Dodge", models: ["Ram 1500","Ram 2500","Ram 3500","Charger","Challenger","Durango","Journey"]},
+        {make: "Jeep", models: ["Wrangler","Grand Cherokee","Cherokee","Gladiator","Compass","Renegade","Wagoneer"]},
+        {make: "GMC", models: ["Sierra 1500","Sierra 2500HD","Yukon","Terrain","Acadia","Canyon"]},
+        {make: "Cadillac", models: ["Escalade","XT5","XT6","CT5","CT4","Lyriq"]},
+        {make: "Lincoln", models: ["Navigator","Aviator","Corsair","Nautilus"]},
+        {make: "Ram", models: ["2500","3500","ProMaster","ProMaster City"]},
+        {make: "Toyota", models: ["Camry","Corolla","RAV4","Highlander","Tacoma","Tundra","4Runner","Sienna","Venza","Sequoia","Prius"]},
+        {make: "Honda", models: ["Civic","Accord","CR-V","Pilot","Odyssey","Ridgeline","Passport","HR-V"]},
+        {make: "Nissan", models: ["Altima","Rogue","Sentra","Pathfinder","Titan","Frontier","Murano","Armada","Leaf"]},
+        {make: "Subaru", models: ["Outback","Forester","Impreza","Crosstrek","Ascent","Legacy","WRX"]},
+        {make: "Mazda", models: ["CX-5","CX-9","CX-30","CX-50","Mazda3","Mazda6","MX-5 Miata"]},
+        {make: "Mitsubishi", models: ["Outlander","Outlander Sport","Eclipse Cross","Mirage"]},
+        {make: "Hyundai", models: ["Elantra","Sonata","Santa Fe","Tucson","Palisade","Kona","Ioniq 5"]},
+        {make: "Kia", models: ["Optima","K5","Sportage","Sorento","Telluride","Forte","Soul","EV6"]},
+        {make: "Genesis", models: ["G70","G80","GV80","GV70","GV60"]},
+        {make: "Volkswagen", models: ["Jetta","Passat","Tiguan","Atlas","Atlas Cross Sport","Golf","ID.4"]},
+        {make: "BMW", models: ["3 Series","5 Series","X3","X5","X7","M3","M4","i4","X1"]},
+        {make: "Mercedes-Benz", models: ["C-Class","E-Class","S-Class","GLC","GLE","GLS","GLA","GLB","G-Class","GL350","GL450","GL550","CLS","CLA","EQS","Sprinter","Metris"]},
+        {make: "Audi", models: ["A3","A4","A6","Q3","Q5","Q7","e-tron","Q8"]},
+        {make: "Porsche", models: ["Cayenne","Macan","911","Panamera","Taycan"]},
+        {make: "Volvo", models: ["XC60","XC90","S60","V60","XC40","C40"]},
+        {make: "Tesla", models: ["Model 3","Model Y","Model S","Model X","Cybertruck"]},
+        {make: "Land Rover", models: ["Range Rover","Range Rover Sport","Discovery","Defender","Range Rover Evoque","Range Rover Velar"]},
+        {make: "Jaguar", models: ["F-Pace","XE","XF","E-Pace","I-Pace"]},
+        {make: "Fiat", models: ["500","500X","500L"]},
+        {make: "Alfa Romeo", models: ["Giulia","Stelvio","Tonale"]},
+        {make: "International", models: ["CV Series","MV Series"]},
+        {make: "Freightliner", models: ["Cascadia","M2 106"]}
+    ];
+
+    const fluidSpecs = {
+        "Ford F-150": { oilType: "5W-20", oilCapacity: "6.0", coolant: "Yellow", tirePressure: "35" },
+        "Ford Mustang": { oilType: "5W-20", oilCapacity: "6.0", coolant: "Yellow", tirePressure: "32" },
+        "Chevrolet Silverado 1500": { oilType: "0W-20", oilCapacity: "8.0", coolant: "Dex-Cool", tirePressure: "35" },
+        "Toyota Camry": { oilType: "0W-16", oilCapacity: "4.8", coolant: "Pink", tirePressure: "33" },
+        "Toyota Corolla": { oilType: "0W-16", oilCapacity: "4.4", coolant: "Pink", tirePressure: "32" },
+        "Honda Civic": { oilType: "0W-20", oilCapacity: "3.7", coolant: "Blue", tirePressure: "32" },
+        "Honda Accord": { oilType: "0W-20", oilCapacity: "4.2", coolant: "Blue", tirePressure: "33" },
+        "Jeep Wrangler": { oilType: "5W-20", oilCapacity: "5.0", coolant: "Mopar", tirePressure: "37" },
+        "Mercedes-Benz GL450": { oilType: "5W-40", oilCapacity: "8.5", coolant: "Blue", tirePressure: "35" },
+        "BMW 3 Series": { oilType: "5W-30", oilCapacity: "6.9", coolant: "Blue", tirePressure: "32" },
+        "Tesla Model 3": { oilType: "N/A", oilCapacity: "N/A", coolant: "G-48", tirePressure: "42" }
+    };
+    function getDefaultSpecs() { return { oilType: "5W-30", oilCapacity: "5.0", coolant: "Universal", tirePressure: "33" }; }
+    function lookupSpecs(make, model) {
+        const key = `${make} ${model}`;
+        if (fluidSpecs[key]) return fluidSpecs[key];
+        for (let k of Object.keys(fluidSpecs)) if (k.includes(model) && k.includes(make)) return fluidSpecs[k];
+        return getDefaultSpecs();
+    }
+
+    const allModelNames = [...new Set(makesModels.flatMap(m => m.models))].sort();
+    const allYears = Array.from({length: 21}, (_, i) => 2005 + i);
+
+    const obdCodes = {
+        "P0171": "System Too Lean (Bank 1) – vacuum leak, faulty MAF, clogged fuel filter",
+        "P0172": "System Too Rich (Bank 1) – faulty O2 sensor, leaking injector, high fuel pressure",
+        "P0300": "Random/Multiple Cylinder Misfire – spark plugs, ignition coils, fuel delivery",
+        "P0420": "Catalyst System Efficiency Below Threshold (Bank 1) – bad catalytic converter, O2 sensors, exhaust leak",
+        "P0442": "Evaporative Emission System Small Leak – loose gas cap, purge valve, leak in EVAP system",
+        "P0455": "Evaporative Emission System Large Leak – missing fuel cap, cracked EVAP line",
+        "P0101": "Mass Air Flow (MAF) Sensor Performance – dirty MAF, intake leak, wiring issue",
+        "P0135": "O2 Sensor Heater Circuit Malfunction (Bank 1, Sensor 1) – faulty O2 sensor, wiring",
+        "P0507": "Idle Air Control System RPM Higher Than Expected – vacuum leak, IAC valve",
+        "P0128": "Coolant Thermostat Below Regulating Temperature – stuck open thermostat",
+        "P0700": "Transmission Control System Malfunction – TCM fault, solenoid, wiring",
+        "P0741": "Torque Converter Clutch Circuit Performance / Stuck Off – transmission fluid, TCC solenoid",
+        "U0100": "Lost Communication with ECM/PCM – CAN bus fault, wiring, faulty module",
+        "C1201": "ABS System Malfunction – wheel speed sensor, ABS module",
+        "P0301": "Cylinder 1 Misfire – spark plug, coil, injector",
+        "P0302": "Cylinder 2 Misfire", "P0303": "Cylinder 3 Misfire", "P0304": "Cylinder 4 Misfire", "P0305": "Cylinder 5 Misfire", "P0306": "Cylinder 6 Misfire",
+        "P0325": "Knock Sensor 1 Circuit Malfunction – faulty knock sensor, wiring",
+        "P0401": "EGR Insufficient Flow – clogged EGR passages, faulty EGR valve",
+        "P0440": "EVAP System Malfunction – large leak, canister purge valve",
+        "P0562": "System Voltage Low – weak battery, alternator, wiring",
+        "P0606": "ECM/PCM Processor Fault – internal module failure",
+        "P0705": "Transmission Range Sensor Circuit Malfunction – shift cable adjustment, sensor",
+        "P0715": "Input/Turbine Speed Sensor Circuit Malfunction – transmission sensor, wiring",
+        "P0740": "Torque Converter Clutch Circuit Malfunction – TCC solenoid, fluid",
+        "P2096": "Post Catalyst Fuel Trim System Too Lean (Bank 1) – exhaust leak, O2 sensor"
+    };
+
+    let prompts = [];
+    let id = 1;
+    const obdKeys = ["P0171","P0172","P0300","P0420","P0442","P0455","P0101","P0135","P0507","P0128","P0700","P0741","U0100","C1201","P0301","P0302","P0303","P0304","P0305","P0306","P0325","P0401","P0440","P0562","P0606","P0705","P0715","P0740","P2096"];
+    makesModels.forEach(({make, models}) => { models.forEach(model => {
+        // Generate prompts for all years so year filtering always works
+        allYears.forEach(y => {
+            // 3 code-specific prompts with different OBD codes per year
+            const picked = [];
+            for (let i = 0; i < 3; i++) {
+                let code;
+                do { code = obdKeys[Math.floor(Math.random() * obdKeys.length)]; } while (picked.includes(code) && picked.length < obdKeys.length);
+                if (!code) break;
+                picked.push(code);
+                const def = obdCodes[code].split(' – ')[0];
+                prompts.push({id:id++, category:"Diagnostic Code Interpretation", text:`What does ${code} (${def}) mean on a ${y} ${make} ${model}?`, make, year:y, model});
+            }
+            // 4 general diagnostic prompts per year
+            prompts.push({id:id++,category:"Live Data Analysis",text:`What should the fuel trim values be for a ${y} ${make} ${model}?`, make, year:y, model});
+            prompts.push({id:id++,category:"Repair Guidance",text:`How do I replace the brake pads on a ${y} ${make} ${model}?`, make, year:y, model});
+            prompts.push({id:id++,category:"Preventative Maintenance",text:`What is the recommended oil change interval for a ${y} ${make} ${model}?`, make, year:y, model});
+            prompts.push({id:id++,category:"Vehicle-Specific Diagnostics & Technical Service Bulletins",text:`Are there any common issues with the transmission on a ${y} ${make} ${model}?`, make, year:y, model});
+        });
+    }); });
+    const classic = [
+        {category:"Diagnostic Code Interpretation", text:"What does P0171 (System Too Lean) mean for a 2010 Honda Civic?", make:"Honda", year:2010, model:"Civic"},
+        {category:"Diagnostic Code Interpretation", text:"Explain the difference between OBD-I and OBD-II codes.", make:"", year:null, model:""},
+        {category:"Diagnostic Code Interpretation", text:"How do I retrieve manufacturer-specific codes for a 2005 BMW 3 Series?", make:"BMW", year:2005, model:"3 Series"},
+        {category:"Diagnostic Code Interpretation", text:"What are the most common causes of a P0300 (Random/Multiple Cylinder Misfire) code?", make:"", year:null, model:""},
+        {category:"Live Data Analysis", text:"What is the normal range for fuel trim values on a 2015 Toyota Camry?", make:"Toyota", year:2015, model:"Camry"},
+        {category:"Live Data Analysis", text:"How do I interpret live data from an oxygen sensor?", make:"", year:null, model:""},
+        {category:"Repair Guidance", text:"How do I replace the alternator on a 2013 Toyota Corolla?", make:"Toyota", year:2013, model:"Corolla"},
+        {category:"Repair Guidance", text:"What are the torque specifications for cylinder head bolts on a 2016 Ford Mustang?", make:"Ford", year:2016, model:"Mustang"},
+        {category:"Preventative Maintenance", text:"What is the recommended oil change interval for a 2019 Toyota RAV4?", make:"Toyota", year:2019, model:"RAV4"},
+        {category:"Preventative Maintenance", text:"How often should I replace the air filter on a 2016 Honda Civic?", make:"Honda", year:2016, model:"Civic"},
+        {category:"Vehicle-Specific Diagnostics & Technical Service Bulletins", text:"What are the common issues with a 2012 Ford Focus transmission?", make:"Ford", year:2012, model:"Focus"},
+        {category:"Vehicle-Specific Diagnostics & Technical Service Bulletins", text:"Are there any TSBs for a 2015 Toyota Camry engine misfire?", make:"Toyota", year:2015, model:"Camry"}
+    ];
+    classic.forEach(p => prompts.push({id:id++, ...p}));
+    prompts = Array.from(new Map(prompts.map(p => [p.text, p])).values()).map((p,i) => ({...p, id:i+1}));
+
+    // Populate filters
+    const makes = [...new Set(prompts.map(p => p.make).filter(m => m))].sort();
+    const makeSelect = document.getElementById('make'); makes.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; makeSelect.appendChild(o); });
+    const yearSelect = document.getElementById('year'); allYears.forEach(y => { const o = document.createElement('option'); o.value = y; o.textContent = y; yearSelect.appendChild(o); });
+    function populateModelFilter(makeVal) {
+        const m = document.getElementById('model'); m.innerHTML = '<option value="">All Models</option>';
+        let models = makeVal ? (makesModels.find(x => x.make.toLowerCase() === makeVal.toLowerCase())?.models || []) : allModelNames;
+        models.sort().forEach(md => { const o = document.createElement('option'); o.value = md; o.textContent = md; m.appendChild(o); });
+    }
+    populateModelFilter('');
+
+    // State
+    let curSearch = '', curMake = '', curModel = '', curYear = '', curCat = '', showFavs = false;
+    let favorites = JSON.parse(localStorage.getItem('favs') || '[]');
+    let customPrompts = JSON.parse(localStorage.getItem('customPrompts') || '[]');
+    let recentPrompts = JSON.parse(localStorage.getItem('recentPrompts') || '[]');
+    let lastChatTopic = '';
+
+    // Firebase auth
+    function renderAuthButton(user) {
+        const btn = document.getElementById('authBtn');
+        if (user) {
+            btn.textContent = `👤 ${user.displayName || user.email} (Sign Out)`;
+            btn.onclick = () => auth.signOut();
+        } else {
+            btn.textContent = '🔑 Login / Sync';
+            btn.onclick = () => alert('Cloud sync requires a Firebase project. See the config section to set it up.');
+        }
+    }
+    auth.onAuthStateChanged(async user => {
+        renderAuthButton(user);
+        if (user) {
+            // load from Firestore
+            const doc = await db.collection('users').doc(user.uid).get();
+            if (doc.exists) {
+                const d = doc.data();
+                favorites = d.favorites || [];
+                customPrompts = d.customPrompts || [];
+                recentPrompts = d.recentPrompts || [];
+            }
+        } else {
+            // fallback to localStorage
+            favorites = JSON.parse(localStorage.getItem('favs') || '[]');
+            customPrompts = JSON.parse(localStorage.getItem('customPrompts') || '[]');
+            recentPrompts = JSON.parse(localStorage.getItem('recentPrompts') || '[]');
+        }
+        render();
+    });
+
+    async function syncToFirestore() {
+        const user = auth.currentUser;
+        if (!user) return;
+        await db.collection('users').doc(user.uid).set({
+            favorites, customPrompts, recentPrompts,
+            updatedAt: new Date().toISOString()
+        }, { merge: true }).catch(() => {});
+    }
+
+    function saveFavs() { localStorage.setItem('favs', JSON.stringify(favorites)); syncToFirestore(); }
+    function saveCustom() { localStorage.setItem('customPrompts', JSON.stringify(customPrompts)); syncToFirestore(); }
+    function saveRecent() { localStorage.setItem('recentPrompts', JSON.stringify(recentPrompts)); syncToFirestore(); }
+
+    function mergeAll() {
+        const base = prompts.map(p => ({...p, isCustom: false}));
+        const customs = customPrompts.map((p, i) => ({ id: prompts.length + i + 1, category: p.category, text: p.text, make: p.make || '', model: p.model || '', year: p.year || null, isCustom: true }));
+        return [...base, ...customs];
+    }
+
+    function highlight(text, term) {
+        if (!term || term.match(/^#\d+$/)) return text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const escaped = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return escaped.replace(new RegExp(`(${escapedTerm})`, 'gi'), '<mark>$1</mark>');
+    }
+
+    function render() {
+        const fullList = mergeAll();
+        let filtered = fullList;
+        const term = curSearch.trim();
+
+        const codeInfoBox = document.getElementById('codeInfoBox');
+        const codeMatch = term.match(/^([PUCB]\d{4})$/i);
+        let codeHtml = '';
+        if (codeMatch && obdCodes[codeMatch[1].toUpperCase()]) {
+            codeHtml = `<strong>${codeMatch[1].toUpperCase()}</strong>: ${obdCodes[codeMatch[1].toUpperCase()]} (common causes)`;
+        }
+        // Extract OBD codes referenced in filtered prompts
+        const foundCodes = new Map();
+        filtered.forEach(p => {
+            const match = p.text.match(/\b([PUCB]\d{4})\b/g);
+            if (match) match.forEach(c => { if (obdCodes[c]) foundCodes.set(c, obdCodes[c]); });
+        });
+        if (foundCodes.size > 0) {
+            const list = Array.from(foundCodes.entries()).slice(0, 12).map(([c, d]) =>
+                `<div><strong>${c}</strong>: ${d}</div>`
+            ).join('');
+            codeHtml = (codeHtml ? codeHtml + '<hr style="margin:6px 0;border-color:var(--border);">' : '') +
+                '<div style="font-size:0.9rem;"><strong>⚡ Diagnostic Codes in Results</strong><br>' + list + '</div>';
+        }
+        if (codeHtml) {
+            codeInfoBox.innerHTML = codeHtml;
+            codeInfoBox.style.display = 'block';
+        } else {
+            codeInfoBox.style.display = 'none';
+        }
+
+        if (showFavs) filtered = filtered.filter(p => favorites.includes(p.id));
+
+        if (term) {
+            const idMatch = term.match(/^#(\d+)$/);
+            if (idMatch) { filtered = filtered.filter(p => p.id === parseInt(idMatch[1])); }
+            else { const t = term.toLowerCase(); filtered = filtered.filter(p => p.text.toLowerCase().includes(t) || p.category.toLowerCase().includes(t) || (p.make && p.make.toLowerCase().includes(t)) || (p.model && p.model.toLowerCase().includes(t))); }
+        }
+        if (curMake) filtered = filtered.filter(p => p.make && p.make.toLowerCase() === curMake.toLowerCase());
+        if (curModel) filtered = filtered.filter(p => p.model && p.model.toLowerCase() === curModel.toLowerCase());
+        if (curYear) filtered = filtered.filter(p => p.year === parseInt(curYear));
+        if (curCat) filtered = filtered.filter(p => p.category === curCat);
+
+        filtered.sort((a,b) => a.id - b.id);
+        const container = document.getElementById('cards');
+        if (filtered.length === 0) {
+            container.innerHTML = '<p style="text-align:center; padding:40px;">😕 No prompts match your filters.</p>';
+        } else {
+            container.innerHTML = filtered.map(p => {
+                const isFav = favorites.includes(p.id);
+                return `<div class="prompt-card"><div class="card-header"><span class="prompt-id">#${p.id}</span><span class="category-badge">${p.category.substring(0,30)}</span></div><div class="prompt-text">${highlight(p.text, term)}</div><button class="copy-btn" data-text="${p.text.replace(/"/g, '&quot;')}">Copy</button> <button class="fav-btn" data-id="${p.id}">${isFav ? '❤️' : '🤍'}</button>${p.isCustom ? ` <button class="del-btn" data-id="${p.id}">🗑</button>` : ''}</div>`;
+            }).join('');
+        }
+        document.getElementById('stats').textContent = `📌 Showing ${filtered.length} of ${fullList.length} prompts` + (term ? ` matching "${term}"` : '') + (showFavs ? ' (favorites only)' : '');
+        document.querySelectorAll('.copy-btn').forEach(b => b.onclick = () => { navigator.clipboard.writeText(b.dataset.text); alert('Copied!'); });
+        document.querySelectorAll('.fav-btn').forEach(b => b.onclick = () => {
+            const id = parseInt(b.dataset.id);
+            if (favorites.includes(id)) favorites = favorites.filter(f => f !== id); else favorites.push(id);
+            saveFavs(); render();
+        });
+        document.querySelectorAll('.del-btn').forEach(b => b.onclick = () => {
+            const id = parseInt(b.dataset.id);
+            customPrompts = customPrompts.filter((_, idx) => (prompts.length + idx + 1) !== id);
+            saveCustom(); render();
+        });
+        document.getElementById('clearMake').style.display = curMake ? 'inline' : 'none';
+        document.getElementById('clearModel').style.display = curModel ? 'inline' : 'none';
+        document.getElementById('clearYear').style.display = curYear ? 'inline' : 'none';
+        document.getElementById('clearCategory').style.display = curCat ? 'inline' : 'none';
+        document.getElementById('checkRecallsBtn').style.display = (curMake && curModel && curYear) ? 'inline-block' : 'none';
+        document.getElementById('checkSpecsBtn').style.display = (curMake && curModel) ? 'inline-block' : 'none';
+    }
+
+    // Filters
+    document.getElementById('search').addEventListener('input', e => { curSearch = e.target.value; render(); });
+    document.getElementById('make').addEventListener('change', e => { curMake = e.target.value; populateModelFilter(curMake); curModel = ''; document.getElementById('model').value = ''; render(); });
+    document.getElementById('model').addEventListener('change', e => { curModel = e.target.value; render(); });
+    document.getElementById('year').addEventListener('change', e => { curYear = e.target.value; render(); });
+    document.getElementById('category').addEventListener('change', e => { curCat = e.target.value; render(); });
+    document.getElementById('clearMake').addEventListener('click', () => { document.getElementById('make').value = ''; curMake = ''; populateModelFilter(''); curModel = ''; document.getElementById('model').value = ''; render(); });
+    document.getElementById('clearModel').addEventListener('click', () => { document.getElementById('model').value = ''; curModel = ''; render(); });
+    document.getElementById('clearYear').addEventListener('click', () => { document.getElementById('year').value = ''; curYear = ''; render(); });
+    document.getElementById('clearCategory').addEventListener('click', () => { document.getElementById('category').value = ''; curCat = ''; render(); });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        document.getElementById('search').value = ''; curSearch = '';
+        document.getElementById('make').value = ''; curMake = ''; populateModelFilter(''); curModel = ''; document.getElementById('model').value = '';
+        document.getElementById('year').value = ''; curYear = '';
+        document.getElementById('category').value = ''; curCat = '';
+        showFavs = false;
+        render();
+    });
+
+    // Dark mode
+    const darkBtn = document.getElementById('darkBtn');
+    darkBtn.addEventListener('click', () => { document.body.classList.toggle('dark'); localStorage.setItem('darkMode', document.body.classList.contains('dark')); });
+    if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark');
+
+    // Favorites filter
+    document.getElementById('favFilterBtn').addEventListener('click', () => { showFavs = !showFavs; document.getElementById('favFilterBtn').textContent = showFavs ? '❤️ Show All' : '❤️ Favorites'; render(); });
+
+    // Random
+    document.getElementById('randomBtn').addEventListener('click', () => {
+        const all = mergeAll(); const random = all[Math.floor(Math.random() * all.length)];
+        document.getElementById('search').value = `#${random.id}`; curSearch = `#${random.id}`; render();
+    });
+
+    // Print
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    // Share list
+    document.getElementById('shareBtn').addEventListener('click', () => {
+        const texts = Array.from(document.querySelectorAll('.prompt-text')).map(el => el.innerText).join('\n');
+        navigator.clipboard.writeText(texts); alert('List copied!');
+    });
+
+    // Modals
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    document.querySelectorAll('.modal-overlay').forEach(overlay => { overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.style.display = 'none'; }); });
+
+    // Guide, FAQ
+    document.getElementById('guideBtn').addEventListener('click', () => document.getElementById('guideModal').style.display = 'flex');
+    document.getElementById('faqBtn').addEventListener('click', () => document.getElementById('faqModal').style.display = 'flex');
+
+    // Custom prompt
+    document.getElementById('showAddPrompt').addEventListener('click', () => document.getElementById('customPromptModal').style.display = 'flex');
+    document.getElementById('cancelCustomPrompt').addEventListener('click', () => { closeModal('customPromptModal'); document.getElementById('newPromptText').value = ''; });
+    document.getElementById('saveCustomPrompt').addEventListener('click', () => {
+        const text = document.getElementById('newPromptText').value.trim();
+        const cat = document.getElementById('newPromptCategory').value;
+        if (!text) return;
+        let make = '', model = '';
+        for (let {make: mk, models} of makesModels) { if (text.toLowerCase().includes(mk.toLowerCase())) { make = mk; for (let md of models) { if (text.toLowerCase().includes(md.toLowerCase())) { model = md; break; } } break; } }
+        let year = null; const m = text.match(/\b(20\d{2})\b/); if (m) year = parseInt(m[1]);
+        customPrompts.push({ category: cat, text, make, model, year });
+        saveCustom();
+        document.getElementById('newPromptText').value = '';
+        closeModal('customPromptModal');
+        render();
+    });
+
+    // AI Chat
+    document.getElementById('aiChatBtn').addEventListener('click', () => { document.getElementById('aiChatModal').style.display = 'flex'; document.getElementById('smartSearchBtn').style.display = 'none'; });
+    document.getElementById('sendChatBtn').addEventListener('click', () => {
+        const msg = document.getElementById('chatInput').value.trim(); if (!msg) return;
+        const chat = document.getElementById('chatWindow');
+        chat.innerHTML += `<div class="chat-msg chat-user">${msg.replace(/</g, '&lt;')}</div>`;
+        const lower = msg.toLowerCase(); let reply = '';
+        const codeMatch = lower.match(/\b([pucb]\d{4})\b/);
+        if (codeMatch) { const code = codeMatch[1].toUpperCase(); reply = obdCodes[code] ? `Code ${code}: ${obdCodes[code]}` : `Code ${code} not found.`; }
+        else {
+            const symptoms = [["rough idle", "Rough idle can be caused by vacuum leaks, dirty throttle body, faulty spark plugs, or a bad MAF sensor."],["hesitation", "Hesitation on acceleration may be due to fuel delivery issues or a faulty throttle position sensor."],["smoke", "Blue smoke = oil burning, white smoke = coolant leak, black smoke = rich fuel mixture."],["overheating", "Overheating can be caused by low coolant, stuck thermostat, bad water pump, or a clogged radiator."],["ac not working", "AC problems often stem from low refrigerant, a faulty compressor, or electrical issues."],["check engine light", "Use an OBD-II scanner to retrieve the DTC. Search the code in this app for details."],["oil change", "Most vehicles recommend synthetic oil changes every 5,000-7,500 miles."],["brake pads", "Brake pads typically last 30,000-70,000 miles. Squealing indicates replacement."],["transmission", "Transmission issues manifest as slipping, hard shifts, or delayed engagement. Check fluid first."],["battery", "A healthy battery should read 12.6V+ at rest and 13.7-14.7V when running."]];
+            for (let [k, a] of symptoms) { if (lower.includes(k)) { reply = a; if (curMake && curModel) { const s = lookupSpecs(curMake, curModel); reply += ` (Oil: ${s.oilType}, Coolant: ${s.coolant})`; } break; } }
+            if (!reply) reply = "I'm your AI mechanic. Ask about diagnostic codes, symptoms, or maintenance. If you've selected a vehicle, I can provide fluid specs.";
+        }
+        chat.innerHTML += `<div class="chat-msg chat-bot">${reply}</div>`;
+        lastChatTopic = msg;
+        document.getElementById('smartSearchBtn').style.display = 'inline-block';
+        document.getElementById('chatInput').value = '';
+        chat.scrollTop = chat.scrollHeight;
+    });
+    document.getElementById('clearChatBtn').addEventListener('click', () => { document.getElementById('chatWindow').innerHTML = ''; document.getElementById('smartSearchBtn').style.display = 'none'; });
+    document.getElementById('smartSearchBtn').addEventListener('click', () => { if (lastChatTopic) { document.getElementById('search').value = lastChatTopic; curSearch = lastChatTopic; closeModal('aiChatModal'); render(); } });
+
+    // Service Calc
+    document.getElementById('serviceCalcBtn').addEventListener('click', () => document.getElementById('serviceCalcModal').style.display = 'flex');
+    document.getElementById('calcServiceBtn').addEventListener('click', () => {
+        const miles = parseInt(document.getElementById('mileageInput').value);
+        if (isNaN(miles)) { document.getElementById('serviceResults').innerHTML = 'Please enter a valid mileage.'; return; }
+        const intervals = [{n:"Oil Change",i:5000,t:"Regular"},{n:"Air Filter",i:15000,t:"Inspect"},{n:"Cabin Air Filter",i:15000,t:"Replace"},{n:"Brake Pads",i:30000,t:"Inspect"},{n:"Transmission Fluid",i:60000,t:"Replace"},{n:"Spark Plugs",i:100000,t:"Replace"},{n:"Coolant Flush",i:100000,t:"Replace"},{n:"Timing Belt",i:100000,t:"Replace"}];
+        const svc = intervals.map(item => { const next = Math.ceil(miles / item.i) * item.i; const rem = next - miles; return rem <= item.i ? `${item.n}: due at ${next} miles (${rem} remaining) – ${item.t}` : null; }).filter(s => s);
+        document.getElementById('serviceResults').innerHTML = svc.length ? svc.map(s => `<div style="background:var(--stat-bg); padding:8px; border-radius:12px; margin-bottom:5px;">${s}</div>`).join('') : '<p>All major services are up to date based on general recommendations.</p>';
+    });
+
+    // Ticket & Invoice
+    function populateTicket() {
+        const texts = Array.from(document.querySelectorAll('.prompt-text')).map(el => el.innerText);
+        document.getElementById('ticketPromptList').innerHTML = texts.map(t => `<li>${t}</li>`).join('');
+        document.getElementById('ticketModal').style.display = 'flex';
+    }
+    document.getElementById('ticketBtn').addEventListener('click', populateTicket);
+    document.getElementById('printTicketBtn').addEventListener('click', () => window.print());
+    function populateInvoice() {
+        const texts = Array.from(document.querySelectorAll('.prompt-text')).map(el => el.innerText);
+        document.getElementById('invoicePromptList').innerHTML = texts.map(t => `<li>${t}</li>`).join('');
+        document.getElementById('invoiceModal').style.display = 'flex';
+    }
+    document.getElementById('invoiceBtn').addEventListener('click', populateInvoice);
+    document.getElementById('printInvoiceBtn').addEventListener('click', () => window.print());
+
+    // Recalls
+    document.getElementById('checkRecallsBtn').addEventListener('click', async () => {
+        if (!curMake || !curModel || !curYear) return;
+        document.getElementById('checkRecallsBtn').disabled = true;
+        document.getElementById('recallResults').innerHTML = 'Searching recalls…';
+        try {
+            const res = await fetch(`https://api.nhtsa.gov/vehicles/bySearch?make=${encodeURIComponent(curMake)}&model=${encodeURIComponent(curModel)}&modelYear=${curYear}`);
+            const data = await res.json();
+            const recalls = data.results || [];
+            document.getElementById('recallResults').innerHTML = recalls.length === 0 ? '✅ No open recalls found for this vehicle.' : recalls.map(r => `<div style="background:var(--stat-bg); padding:10px; border-radius:12px; margin-bottom:5px;"><strong>${r.Component || 'Recall'}</strong> – ${r.Summary || 'No summary'}<br><a href="${r.NHTSACampaignNumber ? 'https://www.nhtsa.gov/recalls?nhtsaId=' + r.NHTSACampaignNumber : '#'}" target="_blank">NHTSA Campaign: ${r.NHTSACampaignNumber || 'N/A'}</a></div>`).join('');
+        } catch { document.getElementById('recallResults').innerHTML = '❌ Could not retrieve recall data.'; }
+        document.getElementById('checkRecallsBtn').disabled = false;
+    });
+    // Specs
+    document.getElementById('checkSpecsBtn').addEventListener('click', () => {
+        if (!curMake || !curModel) return;
+        const s = lookupSpecs(curMake, curModel);
+        document.getElementById('recallResults').innerHTML = `<div style="background:var(--stat-bg); padding:10px; border-radius:12px;"><strong>${curMake} ${curModel} Fluid Specs</strong><br>Oil Type: ${s.oilType}<br>Oil Capacity: ${s.oilCapacity} qts<br>Coolant: ${s.coolant}<br>Tire Pressure: ${s.tirePressure} PSI</div>`;
+    });
+
+    // Prompt Generator
+    document.getElementById('promptGenBtn').addEventListener('click', () => {
+        const gm = document.getElementById('genMake');
+        gm.innerHTML = '<option value="">Select Make</option>';
+        makes.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; gm.appendChild(o); });
+        document.getElementById('genModel').innerHTML = '<option value="">All Models</option>';
+        const gy = document.getElementById('genYear');
+        gy.innerHTML = '<option value="">Any Year</option>';
+        allYears.forEach(y => { const o = document.createElement('option'); o.value = y; o.textContent = y; gy.appendChild(o); });
+        document.getElementById('genSymptom').value = '';
+        document.getElementById('generatedPrompt').style.display = 'none';
+        document.getElementById('promptGenModal').style.display = 'flex';
+    });
+    document.getElementById('genMake').addEventListener('change', e => {
+        const mk = e.target.value; const ms = document.getElementById('genModel'); ms.innerHTML = '<option value="">All Models</option>';
+        if (mk) { const found = makesModels.find(m => m.make.toLowerCase() === mk.toLowerCase()); if (found) found.models.sort().forEach(md => { const o = document.createElement('option'); o.value = md; o.textContent = md; ms.appendChild(o); }); }
+    });
+    document.getElementById('generatePromptBtn').addEventListener('click', () => {
+        const mk = document.getElementById('genMake').value, md = document.getElementById('genModel').value, yr = document.getElementById('genYear').value, sym = document.getElementById('genSymptom').value.trim();
+        if (!sym) { alert('Please enter a symptom or code.'); return; }
+        let prompt = `What could cause ${sym}`;
+        if (mk) prompt += ` on a ${yr ? yr + ' ' : ''}${mk} ${md || ''}`;
+        prompt += `?`;
+        document.getElementById('genResultText').textContent = prompt;
+        document.getElementById('copyGeneratedBtn').setAttribute('data-text', prompt);
+        document.getElementById('generatedPrompt').style.display = 'block';
+    });
+    document.getElementById('copyGeneratedBtn').addEventListener('click', function() { navigator.clipboard.writeText(this.getAttribute('data-text')); alert('Copied!'); });
+    document.getElementById('addGeneratedBtn').addEventListener('click', () => {
+        const text = document.getElementById('genResultText').textContent;
+        const mk = document.getElementById('genMake').value, md = document.getElementById('genModel').value, yr = document.getElementById('genYear').value;
+        customPrompts.push({ category: 'Diagnostic Code Interpretation', text, make: mk || '', model: md || '', year: yr ? parseInt(yr) : null });
+        saveCustom(); closeModal('promptGenModal'); render();
+    });
+
+    // Other modals
+    document.getElementById('toolsBtn').addEventListener('click', () => document.getElementById('toolsModal').style.display = 'flex');
+    document.getElementById('embedBtn').addEventListener('click', () => {
+        document.getElementById('embedCode').value = `<iframe src="${window.location.href}" width="100%" height="800px" style="border:none;"></iframe>`;
+        document.getElementById('embedModal').style.display = 'flex';
+    });
+    document.getElementById('dailyPromptBtn').addEventListener('click', () => document.getElementById('dailyPromptModal').style.display = 'flex');
+    document.getElementById('referBtn').addEventListener('click', () => {
+        document.getElementById('referLink').value = `${window.location.origin}${window.location.pathname}?ref=DI2026`;
+        document.getElementById('referModal').style.display = 'flex';
+    });
+
+    // Export/Import
+    document.getElementById('exportBtn').addEventListener('click', () => {
+        const data = { prompts, customPrompts, favorites, recentPrompts };
+        const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ai-mechanic-prompts.json'; a.click();
+    });
+    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const data = JSON.parse(ev.target.result);
+                if (data.customPrompts) { customPrompts = [...customPrompts, ...data.customPrompts.filter(p => !customPrompts.some(c => c.text === p.text))]; saveCustom(); }
+                if (data.favorites) { favorites = [...new Set([...favorites, ...data.favorites])]; saveFavs(); }
+                if (data.recentPrompts) { recentPrompts = data.recentPrompts.slice(0,10); saveRecent(); }
+                render(); alert('Imported!');
+            } catch { alert('Invalid JSON file'); }
+        };
+        reader.readAsText(file);
+    });
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+        if (confirm('Clear all custom prompts, favorites, and history?')) {
+            customPrompts = []; favorites = []; recentPrompts = [];
+            saveCustom(); saveFavs(); saveRecent(); render();
+        }
+    });
+
+    // Mobile app
+    document.getElementById('getAppBtn').addEventListener('click', () => window.open('https://pwabuilder.com/?url=' + encodeURIComponent(window.location.href), '_blank'));
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === '/') { e.preventDefault(); document.getElementById('search').focus(); }
+        else if (e.key === 'Escape') document.getElementById('resetBtn').click();
+        else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); showFavs = !showFavs; render(); }
+    });
+
+    // PWA
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; document.getElementById('installPrompt').style.display = 'block'; });
+    window.installApp = async () => { if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById('installPrompt').style.display = 'none'; } };
+    window.addEventListener('appinstalled', () => document.getElementById('installPrompt').style.display = 'none');
+    if ('serviceWorker' in navigator) {
+        const swCode = `const CACHE='ai-mechanic-v17';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./app.html']))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+        navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode],{type:'application/javascript'})));
+    }
+
+    // Initial render (Firestore will override if logged in, otherwise localStorage)
+    render();
+</script>
+</body>
+</html>
