@@ -249,7 +249,8 @@
         {category:"Vehicle-Specific Diagnostics & Technical Service Bulletins", text:"Are there any TSBs for a 2015 Toyota Camry engine misfire?", make:"Toyota", year:2015, model:"Camry"}
     ];
     classic.forEach(p => prompts.push({id:id++, ...p}));
-    prompts = Array.from(new Map(prompts.map(p => [p.text, p])).values()).map((p,i) => ({...p, id:i+1}));
+    // Assign clean IDs (texts are unique — no dedup needed)
+    prompts.forEach((p, i) => p.id = i + 1);
 
     // Populate filters
     const makes = [...new Set(prompts.map(p => p.make).filter(m => m))].sort();
@@ -371,7 +372,10 @@
 
         filtered.sort((a,b) => a.id - b.id);
         const container = document.getElementById('cards');
-        if (filtered.length === 0) {
+        const noFilters = !term && !curMake && !curModel && !curYear && !curCat && !showFavs;
+        if (noFilters) {
+            container.innerHTML = '<div style="text-align:center; padding:60px 20px;"><h2 style="margin-bottom:12px;">🔧 AI Mechanic</h2><p style="color:var(--muted); max-width:500px; margin:0 auto; line-height:1.7;">Select a <strong>Make</strong> above to browse diagnostic prompts for your vehicle. Or type an OBD‑II code like <strong>P0420</strong> into the search bar.</p></div>';
+        } else if (filtered.length === 0) {
             container.innerHTML = '<p style="text-align:center; padding:40px;">😕 No prompts match your filters.</p>';
         } else {
             container.innerHTML = filtered.map(p => {
@@ -379,7 +383,7 @@
                 return `<div class="prompt-card"><div class="card-header"><span class="prompt-id">#${p.id}</span><span class="category-badge">${p.category.substring(0,30)}</span></div><div class="prompt-text">${highlight(p.text, term)}</div><button class="copy-btn" data-text="${p.text.replace(/"/g, '&quot;')}">Copy</button> <button class="fav-btn" data-id="${p.id}">${isFav ? '❤️' : '🤍'}</button>${p.isCustom ? ` <button class="del-btn" data-id="${p.id}">🗑</button>` : ''}</div>`;
             }).join('');
         }
-        document.getElementById('stats').textContent = `📌 Showing ${filtered.length} of ${fullList.length} prompts` + (term ? ` matching "${term}"` : '') + (showFavs ? ' (favorites only)' : '');
+        document.getElementById('stats').textContent = noFilters ? `📌 ${fullList.length} prompts — select a make to begin` : `📌 Showing ${filtered.length} of ${fullList.length} prompts` + (term ? ` matching "${term}"` : '') + (showFavs ? ' (favorites only)' : '');
         document.querySelectorAll('.copy-btn').forEach(b => b.onclick = () => { navigator.clipboard.writeText(b.dataset.text); alert('Copied!'); });
         document.querySelectorAll('.fav-btn').forEach(b => b.onclick = () => {
             const id = parseInt(b.dataset.id);
